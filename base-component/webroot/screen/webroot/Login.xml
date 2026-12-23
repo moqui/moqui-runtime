@@ -50,6 +50,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <if condition="ec.web.sessionAttributes.moquiAuthcFactorRequired">
                 <if condition="code"><then>
+                    <set field="validateOut" from="null"/>
                     <service-call name="org.moqui.impl.UserServices.validate#ExternalUserAuthcCode"
                             in-map="[code:code]" out-map="validateOut"/>
                     <if condition="validateOut.verified"><then>
@@ -91,13 +92,21 @@ along with this software (see the LICENSE.md file). If not, see
     </transition>
     <transition name="changePassword">
         <parameter name="username" from="ec.web?.sessionAttributes?.moquiPreAuthcUsername ?: username"/>
-        <service-call name="org.moqui.impl.UserServices.update#Password"/>
         <actions>
-            <!-- password change success, login the user -->
-            <if condition="updateSuccessful">
-                <set field="loginSuccess" from="ec.user.internalLoginUser(username)"/></if>
+            <!-- Login only the user the service answered, and only when it answered that the password was changed: request
+                parameters are in the context too, and a call with an error leaves its out-map as it was, so set both first. -->
+            <set field="passwordChanged" from="false"/>
+            <set field="passwordChange" from="null"/>
+            <service-call name="org.moqui.impl.UserServices.update#Password" out-map="passwordChange"
+                    in-map="[username:username, oldPassword:oldPassword, newPassword:newPassword, newPasswordVerify:newPasswordVerify, code:code]"/>
+            <if condition="passwordChange?.updateSuccessful == true &amp;&amp; passwordChange.username">
+                <set field="passwordChanged" from="true"/>
+                <!-- a password admin who changed the password of another user stays logged in as themselves -->
+                <if condition="!ec.user.userId || passwordChange.username == ec.user.username">
+                    <set field="loginSuccess" from="ec.user.internalLoginUser(passwordChange.username)"/></if>
+            </if>
         </actions>
-        <conditional-response type="screen-last"><condition><expression>updateSuccessful</expression></condition></conditional-response>
+        <conditional-response type="screen-last"><condition><expression>passwordChanged == true</expression></condition></conditional-response>
         <default-response url="." parameter-map="[initialTab:'#change']"/>
     </transition>
     <transition name="createInitialAdminAccount">
