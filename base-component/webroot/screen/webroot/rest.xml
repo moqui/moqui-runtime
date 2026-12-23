@@ -43,6 +43,7 @@ along with this software (see the LICENSE.md file). If not, see
 
             <if condition="ec.web.sessionAttributes.moquiAuthcFactorRequired"><then>
                 <if condition="code"><then>
+                    <set field="validateOut" from="null"/>
                     <service-call name="org.moqui.impl.UserServices.validate#ExternalUserAuthcCode"
                             in-map="[code:code]" out-map="validateOut"/>
                     <if condition="validateOut.verified"><then>
@@ -82,6 +83,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <script>ec.web.sendJsonError(401, "No user pre-authenticated, cannot send code", null)</script>
                 <return/>
             </if>
+            <set field="validateOut" from="null"/>
             <service-call name="org.moqui.impl.UserServices.validate#ExternalUserAuthcCode"
                     in-map="[code:code]" out-map="validateOut" ignore-error="true"/>
             <if condition="ec.message.hasError() || !validateOut?.verified"><then>
