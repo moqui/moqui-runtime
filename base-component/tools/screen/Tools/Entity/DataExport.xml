@@ -47,13 +47,16 @@ along with this software (see the LICENSE.md file). If not, see
                     edw.entityName(entityNames as String)
                 }
 
+                boolean hasFilterMap = filterMap && filterMap.toString().trim() != "[:]"
+                if (hasFilterMap && !ec.user.hasPermission("GROOVY_SHELL_WEB"))
+                    ec.message.addError(ec.l10n.localize("User does not have permission to use a filter map expression"))
                 if (ec.message.hasError()) return
 
                 if (dependentLevels) edw.dependentLevels(dependentLevels as int)
                 if (masterName) edw.master(masterName)
                 if (fromDate) edw.fromDate(ec.l10n.parseTimestamp(fromDate, null))
                 if (thruDate) edw.thruDate(ec.l10n.parseTimestamp(thruDate, null))
-                if (filterMap) edw.filterMap((Map) ec.resource.expression(filterMap, null))
+                if (hasFilterMap) edw.filterMap((Map) ec.resource.expression(filterMap, null))
                 if (orderBy) edw.orderBy([(String) orderBy])
                 edw.fileType((String) fileType)
                 if(fileType == 'CSV') edw.tableColumnNames(useTableColumnNames == 'Yes' ? true : false)

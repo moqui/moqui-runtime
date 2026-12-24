@@ -33,7 +33,13 @@ along with this software (see the LICENSE.md file). If not, see
         <parameter name="loginAsUsername"/>
         <actions>
             <if condition="ec.user.hasPermission('ADMIN_LOGIN_AS')"><then>
-                <script>ec.user.internalLoginUser(loginAsUsername)</script>
+                <set field="loginByUserId" from="ec.user.userId"/>
+                <set field="loggedIn" from="ec.user.internalLoginUser(loginAsUsername)"/>
+                <if condition="loggedIn">
+                    <service-call name="create#moqui.entity.EntityAuditLog" disable-authz="true"
+                            in-map="[changedEntityName:'moqui.security.UserAccount', changedFieldName:'loginAs', pkPrimaryValue:ec.user.userId,
+                                newValueText:ec.user.username, changedDate:ec.user.nowTimestamp, changedByUserId:loginByUserId,
+                                changedInVisitId:ec.user.visitId]"/></if>
             </then><else>
                 <return error="true" message="You are not permitted to login as another user"/>
             </else></if>

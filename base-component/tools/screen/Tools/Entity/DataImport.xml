@@ -87,13 +87,17 @@ along with this software (see the LICENSE.md file). If not, see
 
                     def ed = ec.entityFacade.getEntityDefinition(rowOpMap.entity)
                     if (ed == null) { ec.message.addMessage("Entity ${rowOpMap.entity} not found for row: ${rowOpJson}"); continue }
+                    if (org.moqui.util.WebUtilities.isRestrictedGenericEntity(ed.getFullEntityName())) {
+                        ec.message.addError("Entity ${rowOpMap.entity} is not available through this tool"); continue }
 
                     if (rowOpMap.field) {
                         Map valueMap = rowOpMap.pk + [(rowOpMap.field):rowOpMap.value]
+                        org.moqui.impl.service.runner.EntityAutoServiceRunner.checkNestedEntities(ec.entityFacade, ed, valueMap, false)
                         org.moqui.impl.service.runner.EntityAutoServiceRunner.storeEntity(ec, ed, valueMap, null, null)
                         fieldsUpdated++
                     } else if (rowOpMap.createValues) {
                         Map valueMap = rowOpMap.createValues + rowOpMap.pk
+                        org.moqui.impl.service.runner.EntityAutoServiceRunner.checkNestedEntities(ec.entityFacade, ed, valueMap, false)
                         Map results = new HashMap()
                         org.moqui.impl.service.runner.EntityAutoServiceRunner.createEntity(ec, ed, valueMap, results, null)
                         if (results.size() > 0) ec.message.addMessage("Create entity ${rowOpMap.entity} PK ${rowOpMap.pk} was not complete, filled in values: ${results}", "warning")
