@@ -84,13 +84,21 @@ along with this software (see the LICENSE.md file). If not, see
         <default-response type="none"/>
     </transition>
     <transition name="setServiceInfo" method="post" authz-action="all">
-        <actions><script>ec.service.getLoadRunner().setServiceInfo(serviceName, parametersExpr, targetThreads as int,
+        <actions>
+            <if condition="!ec.user.hasPermission('SERVICE_LOAD_RUNNER')">
+                <return error="true" message="User does not have permission to use Service LoadRunner"/></if>
+            <script>ec.service.getLoadRunner().setServiceInfo(serviceName, parametersExpr, targetThreads as int,
                 (runDelayMs as Integer) ?: 100, (runDelayVaryMs as Integer) ?: 5, (rampDelayMs as Integer) ?: 505,
-                (timeBinLength as Integer) ?: 2000, (timeBinsKeep as Integer) ?: 20)</script></actions>
+                (timeBinLength as Integer) ?: 2000, (timeBinsKeep as Integer) ?: 20)</script>
+        </actions>
         <default-response url="."/>
     </transition>
     <transition name="begin" method="post" authz-action="all">
-        <actions><script>ec.service.getLoadRunner().begin()</script></actions>
+        <actions>
+            <if condition="!ec.user.hasPermission('SERVICE_LOAD_RUNNER')">
+                <return error="true" message="User does not have permission to use Service LoadRunner"/></if>
+            <script>ec.service.getLoadRunner().begin()</script>
+        </actions>
         <default-response url="."/>
     </transition>
     <transition name="stopNow" method="post" authz-action="all">

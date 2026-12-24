@@ -138,7 +138,7 @@ along with this software (see the LICENSE.md file). If not, see
                 <log message="setting last path to ${returnTo}"/>
                 <script>ec.web.session.setAttribute('moqui.screen.last.path', returnTo)</script>
             </then><else>
-                <log level="warn" message="Ignoring off-site returnTo [${returnTo}]"/>
+                <log level="warn" message="Ignoring returnTo [${returnTo}]"/>
             </else></if>
         </then><else>
             <if condition="!ec.web.session.getAttribute('moqui.screen.last.path')">

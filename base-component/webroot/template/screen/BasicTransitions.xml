@@ -17,18 +17,20 @@ along with this software (see the LICENSE.md file). If not, see
 
     <!-- NOTE: this screen is not meant to be rendered, it is just a library of transitions and sections to include -->
 
-    <transition name="emailScreenAsync" read-only="true">
+    <transition name="emailScreenAsync">
         <service-call name="org.moqui.impl.EmailServices.send#ScreenRenderEmail" async="true"
-                in-map="context + [screenLocation:sri.getActiveScreenDef().location, bodyParameters:ec.web.requestParameters]"/>
+                in-map="[screenLocation:sri.getActiveScreenDef().location, screenRenderMode:screenRenderMode, toAddresses:toAddresses,
+                    title:title, fileName:fileName, bodyParameters:ec.web.requestParameters]"/>
         <actions>
             <if condition="!ec.message.hasError()">
                 <message type="success">Your report is being generated and will be sent to ${toAddresses} when ready.</message></if>
         </actions>
         <default-response url="." parameter-map="ec.web.requestParameters"/>
     </transition>
-    <transition name="emailScreenUserAsync" read-only="true">
+    <transition name="emailScreenUserAsync">
         <service-call name="org.moqui.impl.EmailServices.send#ScreenRenderEmail" async="true"
-                in-map="context + [screenLocation:sri.getActiveScreenDef().location, bodyParameters:ec.web.requestParameters, toAddresses:ec.user.userAccount?.emailAddress]"/>
+                in-map="[screenLocation:sri.getActiveScreenDef().location, screenRenderMode:screenRenderMode,
+                    toAddresses:ec.user.userAccount?.emailAddress, title:title, fileName:fileName, bodyParameters:ec.web.requestParameters]"/>
         <actions>
             <if condition="!ec.message.hasError()">
                 <message type="success">Your report is being generated and will be sent to ${ec.user.userAccount?.emailAddress} when ready.</message></if>
