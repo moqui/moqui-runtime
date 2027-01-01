@@ -283,9 +283,9 @@
                         ' mask="####-##-##" fill-mask :id="id" :name="name+\'_pdate\'" :form="form" style="max-width:max-content;">' +
                     '<q-tooltip v-if="tooltip">{{tooltip}}</q-tooltip>' +
                     '<template v-slot:before>' +
-                        '<q-select class="q-pr-xs" dense outlined options-dense emit-value map-options v-model="fields[name+\'_poffset\']"' +
+                        '<q-select options-sanitize class="q-pr-xs" dense outlined options-dense emit-value map-options v-model="fields[name+\'_poffset\']"' +
                             ' :name="name+\'_poffset\'" stack-label label="Offset" :options="dateOffsets" :form="form" behavior="menu"></q-select>' +
-                        '<q-select dense outlined options-dense emit-value map-options v-model="fields[name+\'_period\']"' +
+                        '<q-select options-sanitize dense outlined options-dense emit-value map-options v-model="fields[name+\'_period\']"' +
                             ' :name="name+\'_period\'" stack-label label="Period" :options="datePeriods" :form="form" behavior="menu"></q-select>' +
                     '</template>' +
                     '<template v-slot:prepend><q-icon name="event" class="cursor-pointer"><q-popup-proxy ref="qDateProxy" transition-show="scale" transition-hide="scale">' +
@@ -320,7 +320,7 @@
                 tooltip: String, label: String, name: String, id: String, disable: Boolean, bgColor: String },
             data: function() { return { curOptions: this.options, allOptions: this.options, lastSearch: null, loading: false }; },
             template:
-                '<q-select ref="qSelect" v-bind:value="value" v-on:input="$emit(\'input\', $event)"' +
+                '<q-select options-sanitize ref="qSelect" v-bind:value="value" v-on:input="$emit(\'input\', $event)"' +
                         ' dense outlined options-dense use-input :hide-selected="multiple" :name="name" :id="id" :form="form"' +
                         ' input-debounce="500" @filter="filterFn" :clearable="allowEmpty||multiple" :disable="disable"' +
                         ' :multiple="multiple" emit-value map-options behavior="menu"' +

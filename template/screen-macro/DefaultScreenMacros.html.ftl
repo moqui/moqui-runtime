@@ -369,14 +369,14 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
     <div id="${.node["@name"]}"></div>
     <script>
     $("#${.node["@name"]}").bind('select_node.jstree', function(e,data) {window.location.href = data.node.a_attr.href;}).jstree({
-        "core" : { "themes" : { "url" : false, "dots" : true, "icons" : false }, "multiple" : false,
+        "core" : { "force_text" : true, "themes" : { "url" : false, "dots" : true, "icons" : false }, "multiple" : false,
             'data' : {
                 dataType: 'json', type: 'POST',
                 url: function (node) { return '${itemsUrl}'; },
                 data: function (node) { return { treeNodeId: node.id,
                     treeNodeName: (node.li_attr && node.li_attr.treeNodeName ? node.li_attr.treeNodeName : ''),
                     moquiSessionToken: "${(ec.getWeb().sessionToken)!}"
-                    <#if .node["@open-path"]??>, treeOpenPath: "${ec.getResource().expandNoL10n(.node["@open-path"], "")}"</#if>
+                    <#if .node["@open-path"]??>, treeOpenPath: "${ec.getResource().expandNoL10n(.node["@open-path"], "")?js_string}"</#if>
                     <#list ajaxParms.keySet() as pKey>, "${pKey?js_string}":"${(ajaxParms.get(pKey)!"")?js_string}"</#list> }; }
             }
         }
@@ -520,9 +520,9 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
     <#assign labelValue = ec.getResource().expand(.node["@text"], "")>
     <#assign parameterName = .node["@parameter-name"]!"value">
     <#if labelValue?trim?has_content>
-        <${labelType} id="${editableDivId}" class="editable-label"><#if .node["@encode"]! == "true">${labelValue?html?replace("\n", "<br>")}<#else>${labelValue}</#if></${labelType}>
+        <${labelType} id="${editableDivId}" class="editable-label"><#if .node["@encode"]! != "false">${labelValue?html?replace("\n", "<br>")}<#else>${labelValue}</#if></${labelType}>
         <script>
-        $("#${editableDivId}").editable("${urlInstance.url}", { indicator:"${ec.getL10n().localize("Saving")}",
+        $("#${editableDivId}").editable("${urlInstance.url}", $.extend({ indicator:"${ec.getL10n().localize("Saving")}",
             tooltip:"${ec.getL10n().localize("Click to edit")}", cancel:"${ec.getL10n().localize("Cancel")}",
             submit:"${ec.getL10n().localize("Save")}", name:"${parameterName}",
             type:"${.node["@widget-type"]!"textarea"}", cssclass:"editable-form",
@@ -532,7 +532,7 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
                 <#assign loadUrlInfo = sri.makeUrlByType(loadNode["@transition"], "transition", loadNode, "true")>
                 <#assign loadUrlParms = loadUrlInfo.getParameterMap()>
             , loadurl:"${loadUrlInfo.url}", loadtype:"POST", loaddata:function(value, settings) { return {<#list loadUrlParms.keySet() as parameterKey>"${parameterKey?js_string}":"${(loadUrlParms[parameterKey]!"")?js_string}", </#list>currentValue:value, moquiSessionToken:"${(ec.getWeb().sessionToken)!}"}; }
-            </#if>});
+            </#if>}<#if .node["@encode"]! != "false">, moqui.editableTextOptions</#if>));
         </script>
     </#if>
 </#macro>
@@ -2021,7 +2021,7 @@ a => A, d => D, y => Y
                         } catch(e) { }
                         if (!label || !label.length) label = defaultText;
                         if (!value || !value.length) value = defaultText;
-                        $('#${dispFieldId}_display').html(label);
+                        $('#${dispFieldId}_display').text(label);
                         <#if dispHidden>$('#${dispFieldId}').val(value);</#if>
                     }});
             }
@@ -2147,15 +2147,14 @@ a => A, d => D, y => Y
                             <#if allowMultiple && currentValueList?has_content>var currentValues = [<#list currentValueList as curVal>"${curVal?js_string}"<#sep>, </#list>];</#if>
                             $.each(list, function(key, value) {
                                 var optionValue = value["${doNode["@value-field"]!"value"}"];
+                                var optionLabel = value["${doNode["@label-field"]!"label"}"];
                                 <#if allowMultiple && currentValueList?has_content>
-                                if (currentValues.indexOf(optionValue) >= 0) {
+                                var isSelected = currentValues.indexOf(optionValue) >= 0;
                                 <#else>
-                                if (optionValue === "${currentValue?js_string}") {
+                                var isSelected = optionValue === "${currentValue?js_string}";
                                 </#if>
-                                    jqEl.append("<option selected='selected' value='" + optionValue + "'>" + value["${doNode["@label-field"]!"label"}"] + "</option>");
-                                } else {
-                                    jqEl.append("<option value='" + optionValue + "'>" + value["${doNode["@label-field"]!"label"}"] + "</option>");
-                                }
+                                <#-- an Option has its label as text, not HTML -->
+                                jqEl.append(new Option(optionLabel == null ? '' : optionLabel, optionValue == null ? '' : optionValue, isSelected, isSelected));
                             });
                             $("#${id}").select2(${id}S2Opts);
                             if( bWasFocused ) jqEl.focus();
@@ -2308,7 +2307,7 @@ a => A, d => D, y => Y
                 display: function(item) { return item.label; }
             });
             $("#${id}_ac").bind('typeahead:select', function(event, item) {
-                if (item) { this.value = item.value; $("#${id}").val(item.value); $("#${id}").trigger("change"); $("#${id}_ac").val(item.label);<#if acShowValue> if (item.label) { $("#${id}_value").html(item.label); }</#if> return false; }
+                if (item) { this.value = item.value; $("#${id}").val(item.value); $("#${id}").trigger("change"); $("#${id}_ac").val(item.label);<#if acShowValue> if (item.label) { $("#${id}_value").text(item.label); }</#if> return false; }
             });
 
             $("#${id}_ac").change(function() { if (!$("#${id}_ac").val()) { $("#${id}").val(""); $("#${id}").trigger("change"); }<#if acUseActual> else { $("#${id}").val($("#${id}_ac").val()); $("#${id}").trigger("change"); }</#if> });
@@ -2322,7 +2321,7 @@ a => A, d => D, y => Y
                     success: function(data) {
                         var list = moqui.isArray(data) ? data : data.options;
                         var curValue = $("#${id}").val();
-                        for (var i = 0; i < list.length; i++) { if (list[i].value == curValue) { $("#${id}_ac").val(list[i].label); <#if acShowValue>$("#${id}_value").html(list[i].label);</#if> break; } }
+                        for (var i = 0; i < list.length; i++) { if (list[i].value == curValue) { $("#${id}_ac").val(list[i].label); <#if acShowValue>$("#${id}_value").text(list[i].label);</#if> break; } }
                         <#-- don't do this by default if we haven't found a valid one: if (list && list[0].label) { $("#${id}_ac").val(list[0].label); <#if acShowValue>$("#${id}_value").html(list[0].label);</#if> } -->
                     }
                 });

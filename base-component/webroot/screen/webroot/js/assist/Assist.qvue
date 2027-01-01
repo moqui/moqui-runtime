@@ -193,7 +193,7 @@
                         <q-input v-else-if="f.widget==='text-area'" dense outlined autogrow type="textarea"
                                  stack-label :label="f.label || f.name" :value="fieldValues[f.name]"
                                  @input="onFieldInput(f.name, $event)" :hint="f.help" :name="f.name"></q-input>
-                        <q-select v-else-if="f.widget==='drop-down' && (f.options||[]).length" dense outlined emit-value map-options
+                        <q-select options-sanitize v-else-if="f.widget==='drop-down' && (f.options||[]).length" dense outlined emit-value map-options
                                   :options="f.options || []" option-value="key" option-label="text"
                                   stack-label :label="f.label || f.name" :value="fieldValues[f.name]"
                                   @input="onFieldInput(f.name, $event)"></q-select>

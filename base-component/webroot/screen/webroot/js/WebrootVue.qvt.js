@@ -568,7 +568,7 @@ Vue.component('m-tree-item', {
 /* ========== general field components ========== */
 Vue.component('m-editable', {
     name: "mEditable",
-    props: { id:{type:String,required:true}, labelType:{type:String,'default':'span'}, labelValue:{type:String,required:true},
+    props: { id:{type:String,required:true}, labelType:{type:String,'default':'span'}, labelValue:{type:String,required:true}, encode:Boolean,
         url:{type:String,required:true}, urlParameters:{type:Object,'default':{}},
         parameterName:{type:String,'default':'value'}, widgetType:{type:String,'default':'textarea'},
         loadUrl:String, loadParameters:Object, indicator:{type:String,'default':'Saving'}, tooltip:{type:String,'default':'Click to edit'},
@@ -582,6 +582,7 @@ Vue.component('m-editable', {
             edConfig.loaddata = function(value) { return $.extend({ currentValue:value, moquiSessionToken:vm.$root.moquiSessionToken }, vm.loadParameters); };
         }
         // TODO, replace with something in quasar: $(this.$el).editable(this.url, edConfig);
+        //     when encode is true the label is encoded text: edit it as text (moqui.htmlToText()) and show the response as text
     },
     render: function(createEl) { return createEl(this.labelType, { attrs:{ id:this.id, 'class':'editable-label' }, domProps: { innerHTML:this.labelValue } }); }
 });
@@ -1426,10 +1427,10 @@ Vue.component('m-date-period', {
             ' :bg-color="fieldChanged(name+\'_pdate\')?($q.dark.isActive?\'blue-10\':\'blue-1\'):\'\'">' +
         '<q-tooltip v-if="tooltip">{{tooltip}}</q-tooltip>' +
         '<template v-slot:before>' +
-            '<q-select class="q-pr-xs" dense outlined options-dense emit-value map-options v-model="fields[name+\'_poffset\']"' +
+            '<q-select options-sanitize class="q-pr-xs" dense outlined options-dense emit-value map-options v-model="fields[name+\'_poffset\']"' +
                 ' :name="name+\'_poffset\'" :bg-color="fieldChanged(name+\'_poffset\')?($q.dark.isActive?\'blue-10\':\'blue-1\'):\'\'"' +
                 ' stack-label label="Offset" :options="dateOffsets" :form="form" behavior="menu"></q-select>' +
-            '<q-select dense outlined options-dense emit-value map-options v-model="fields[name+\'_period\']"' +
+            '<q-select options-sanitize dense outlined options-dense emit-value map-options v-model="fields[name+\'_period\']"' +
                 ' :name="name+\'_period\'" :bg-color="fieldChanged(name+\'_period\')?($q.dark.isActive?\'blue-10\':\'blue-1\'):\'\'"' +
                 ' stack-label label="Period" :options="datePeriods" :form="form" behavior="menu"></q-select>' +
         '</template>' +
@@ -1572,7 +1573,8 @@ Vue.component('m-drop-down', {
     template:
         // was: ':fill-input="!multiple" hide-selected' changed to ':hide-selected="multiple"' to show selected to the left of input,
         //     fixes issues with fill-input where set values would sometimes not be displayed
-        '<q-select ref="qSelect" v-bind:value="value" v-on:input="handleInput($event)"' +
+        // options-sanitize: option labels (and the selected one) are text, without it Quasar inserts them as HTML
+        '<q-select ref="qSelect" options-sanitize v-bind:value="value" v-on:input="handleInput($event)"' +
                 ' dense outlined options-dense use-input :hide-selected="multiple" :name="name" :id="id" :form="form"' +
                 ' input-debounce="500" @filter="filterFn" :clearable="allowEmpty||multiple" :disable="disable"' +
                 ' :multiple="multiple" :emit-value="!onSelectGoTo" map-options behavior="menu"' +
@@ -1957,7 +1959,7 @@ Vue.component('m-chart', {
 /* Lazy loading Mermaid JS wrapper component; for config options see https://mermaid.js.org/config/usage.html */
 Vue.component('m-mermaid', {
     name: 'mMermaid',
-    props: { config:{type:Object,'default': function() { return {startOnLoad:true,securityLevel:'loose'} }},
+    props: { config:{type:Object,'default': function() { return {startOnLoad:true,securityLevel:'strict'} }},
         height:{type:String,'default':'400px'}, width:{type:String,'default':'100%'} },
     template: '<pre ref="mermaid" class="mermaid" :style="{height:height,width:width}"><slot></slot></pre>',
     mounted: function() {

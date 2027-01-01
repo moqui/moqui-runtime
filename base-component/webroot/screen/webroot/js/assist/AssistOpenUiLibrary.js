@@ -359,7 +359,7 @@
         computed: {
             selectOptions: function() { return optionItems(this.props && this.props.items); }
         },
-        template: '<q-select dense outlined emit-value map-options stack-label :label="fieldLabel" :value="fieldValue" :options="selectOptions" option-value="value" option-label="label" @input="onFieldInput"></q-select>'
+        template: '<q-select options-sanitize dense outlined emit-value map-options stack-label :label="fieldLabel" :value="fieldValue" :options="selectOptions" option-value="value" option-label="label" @input="onFieldInput"></q-select>'
     };
     var RadioGroup = {
         mixins: [fieldMixin('RadioGroup')],
