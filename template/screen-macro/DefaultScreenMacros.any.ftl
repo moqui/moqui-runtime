@@ -27,6 +27,7 @@ along with this software (see the LICENSE.md file). If not, see
 </#macro>
 <#macro renderText textNode>
     <#if textNode["@location"]?has_content>
+        <#assign textLocation = ""><#-- when the next line fails the name must not be a request parameter -->
         <#assign textLocation = ec.getResource().expandNoL10n(textNode["@location"], "")>
         <#if sri.doBoundaryComments() && textNode["@no-boundary-comment"]! != "true">
         <!-- BEGIN render-mode.text[@location=${textLocation}][@template=${textNode["@template"]!"true"}] -->

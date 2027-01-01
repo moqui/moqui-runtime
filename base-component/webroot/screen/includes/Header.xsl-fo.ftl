@@ -54,7 +54,7 @@
         </fo:simple-page-master>
     </fo:layout-master-set>
 
-    <fo:page-sequence master-reference="${layoutMaster!"letter-portrait"}">
+    <fo:page-sequence master-reference="${(layoutMaster!"letter-portrait")?xml}">
         <#-- better to have more space for actual content, these aren't really all that useful:
         <fo:static-content flow-name="xsl-region-before">
             <fo:block font-size="14pt" text-align="center" margin-bottom="14pt" border-bottom="thin solid black">
