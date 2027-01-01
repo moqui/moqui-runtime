@@ -642,7 +642,7 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
                 <#if linkText?has_content || linkNode["image"]?has_content || linkNode["@icon"]?has_content>
                     <#if linkNode["@encode"]! != "false"><#assign linkText = linkText?html></#if>
                     <#assign linkUrlInfo = sri.makeUrlByType(linkNode["@url"], linkNode["@url-type"]!"transition", linkNode, linkNode["@expand-transition-url"]!"true")>
-                    <#assign linkFormId><@fieldId linkNode/></#assign>
+                    <#assign linkFormId = linkFieldFormId(linkNode, false)>
                     <#assign afterFormText><@linkFormForm linkNode linkFormId linkText linkUrlInfo/></#assign>
                     <#t>${sri.appendToAfterScreenWriter(afterFormText)}
                     <#t><@linkFormLink linkNode linkFormId linkText linkUrlInfo/>
@@ -1587,7 +1587,7 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
                 <#if linkText?has_content || linkNode["image"]?has_content || linkNode["@icon"]?has_content>
                     <#if linkNode["@encode"]! != "false"><#assign linkText = linkText?html></#if>
                     <#assign linkUrlInfo = sri.makeUrlByType(linkNode["@url"], linkNode["@url-type"]!"transition", linkNode, linkNode["@expand-transition-url"]!"true")>
-                    <#assign linkFormId><@fieldId linkNode/>_${linkNode["@url"]?replace(".", "_")}</#assign>
+                    <#assign linkFormId = linkFieldFormId(linkNode, true)>
                     <#assign afterFormText><@linkFormForm linkNode linkFormId linkText linkUrlInfo/></#assign>
                     <#t>${sri.appendToAfterScreenWriter(afterFormText)}
                     <#t><@linkFormLink linkNode linkFormId linkText linkUrlInfo/>
@@ -1611,6 +1611,29 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
 
 <#macro fieldName widgetNode suffix=""><#assign fieldNode=widgetNode?parent?parent/>${fieldNode["@name"]?html}${suffix}<#if isMulti?exists && isMulti && listEntryIndex?has_content && listEntryIndex?matches("\\d*")>_${listEntryIndex}</#if></#macro>
 <#macro fieldId widgetNode><#assign fieldNode=widgetNode?parent?parent/><#if fieldFormId?has_content>${fieldFormId}<#else>${ec.getResource().expandNoL10n(fieldNode?parent["@name"], "")}</#if>_${fieldNode["@name"]}<#if listEntryIndex?has_content>_${listEntryIndex}</#if><#if sectionEntryIndex?has_content>_${sectionEntryIndex}</#if></#macro>
+<#-- The id for the form of a link in a field. The link's button finds its form by this id, so with one id for two links both would post
+    what the first one says. In a form-list it is the field's id and the link's url; in a form-single it is the field's id, or the field's
+    id and the link's url when a link before it or an input of the field has the field's id. When that is used too (links to one
+    transition with different parameters, the rows of a sub-list) a number is added. Anchor and disabled links have the id and so count. -->
+<#function linkFieldFormId linkNode isFormList>
+    <#if !linkFieldFormIds??><#assign linkFieldFormIds = ec.getResource().expression("[:]", "")></#if>
+    <#local curFieldId><@fieldId linkNode/></#local>
+    <#if isFormList>
+        <#local curFormId = curFieldId + "_" + linkNode["@url"]?replace(".", "_")>
+    <#else>
+        <#local fieldIdUsed = linkFieldFormIds.containsKey(curFieldId)>
+        <#-- the inputs with the field's id on an element of the page, the other Vue components do not put it there -->
+        <#list linkNode?parent?children as fieldWidget>
+            <#if ["check", "radio", "reset", "submit", "text-area"]?seq_contains(fieldWidget?node_name)>
+                <#local fieldIdUsed = true></#if>
+        </#list>
+        <#local curFormId = curFieldId>
+        <#if fieldIdUsed><#local curFormId = curFieldId + "_" + linkNode["@url"]?replace("[^\\w-]+", "_", "r")></#if>
+    </#if>
+    <#local idCount = (linkFieldFormIds.get(curFormId)!0) + 1>
+    <#local _void = linkFieldFormIds.put(curFormId, idCount)!>
+    <#return curFormId + (idCount > 1)?then("_" + idCount?c, "")>
+</#function>
 <#macro fieldTitle fieldSubNode><#t>
     <#t><#if (fieldSubNode?node_name == 'header-field')>
         <#local fieldNode = fieldSubNode?parent>
