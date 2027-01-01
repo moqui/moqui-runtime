@@ -201,7 +201,7 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
         <#assign itemsUrl = ajaxUrlInfo.path + "/" + .node["@name"]>
     </#if>
     <#assign ajaxParms = ajaxUrlInfo.getParameterMap()>
-    <tree-top id="${.node["@name"]}" items="${itemsUrl}" open-path="${ec.getResource().expandNoL10n(.node["@open-path"], "")}"
+    <tree-top id="${.node["@name"]}" items="${itemsUrl}" open-path="${ec.getResource().expandNoL10n(.node["@open-path"], "")?html}"
               :parameters="{<#list ajaxParms.keySet() as pKey>'${Static["org.moqui.util.WebUtilities"].encodeHtmlJsSafe(pKey)}':'${Static["org.moqui.util.WebUtilities"].encodeHtmlJsSafe(ajaxParms.get(pKey)!"")}'<#sep>,</#list>}"></tree-top>
 </#macro>
 <#macro "tree-node"><#-- shouldn't be called directly, but just in case --></#macro>
@@ -333,7 +333,8 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
     <#assign urlInstance = sri.makeUrlByType(.node["@transition"], "transition", .node, "true")>
     <#assign urlParms = urlInstance.getParameterMap()>
     <#assign labelValue = ec.getResource().expand(.node["@text"], "")>
-    <#if .node["@encode"]! == "true"><#assign labelValue = labelValue?html?replace("\n", "<br>")></#if>
+    <#assign encodeLabel = .node["@encode"]! != "false">
+    <#if encodeLabel><#assign labelValue = labelValue?html?replace("\n", "<br>")></#if>
     <#if labelValue?trim?has_content>
         <#assign hasLoad = false>
         <#if .node["editable-load"]?has_content>
@@ -341,7 +342,7 @@ ${sri.renderIncludeScreen(.node["@location"], .node["@share-scope"]!)}
             <#assign loadUrlInfo = sri.makeUrlByType(loadNode["@transition"], "transition", loadNode, "true")>
             <#assign loadUrlParms = loadUrlInfo.getParameterMap()>
         </#if>
-        <m-editable id="<@nodeId .node/>" label-type="${.node["@type"]!"span"}" label-value="${labelValue?xml}"<#rt>
+        <m-editable id="<@nodeId .node/>" label-type="${.node["@type"]!"span"}" label-value="${labelValue?xml}"<#if encodeLabel> :encode="true"</#if><#rt>
             <#t> url="${urlInstance.url}" :url-parameters="{<#list urlParms.keySet() as parameterKey>'${Static["org.moqui.util.WebUtilities"].encodeHtmlJsSafe(parameterKey)}':'${Static["org.moqui.util.WebUtilities"].encodeHtmlJsSafe(urlParms[parameterKey]!"")}',</#list>}"
             <#t> parameter-name="${.node["@parameter-name"]!"value"}" widget-type="${.node["@widget-type"]!"textarea"}"
             <#t> indicator="${ec.getL10n().localize("Saving")}" tooltip="${ec.getL10n().localize("Click to edit")}"
@@ -1749,7 +1750,7 @@ a => A, d => D, y => Y
                         } catch(e) { }
                         if (!label || !label.length) label = defaultText;
                         if (!value || !value.length) value = defaultText;
-                        $('#${dispFieldId}_display').html(label);
+                        $('#${dispFieldId}_display').text(label);
                         <#if dispHidden>$('#${dispFieldId}').val(value);</#if>
                     }});
             }

@@ -473,7 +473,7 @@ Vue.component('tree-item', {
 });
 /* ========== general field components ========== */
 Vue.component('m-editable', {
-    props: { id:{type:String,required:true}, labelType:{type:String,'default':'span'}, labelValue:{type:String,required:true},
+    props: { id:{type:String,required:true}, labelType:{type:String,'default':'span'}, labelValue:{type:String,required:true}, encode:Boolean,
         url:{type:String,required:true}, urlParameters:{type:Object,'default':{}},
         parameterName:{type:String,'default':'value'}, widgetType:{type:String,'default':'textarea'},
         loadUrl:String, loadParameters:Object, indicator:{type:String,'default':'Saving'}, tooltip:{type:String,'default':'Click to edit'},
@@ -486,6 +486,8 @@ Vue.component('m-editable', {
             var vm = this; edConfig.loadurl = this.loadUrl; edConfig.loadtype = "POST";
             edConfig.loaddata = function(value) { return $.extend({ currentValue:value, moquiSessionToken:vm.$root.moquiSessionToken }, vm.loadParameters); };
         }
+        // an encoded label is text: show the response as text, and edit the text and not its HTML
+        if (this.encode) $.extend(edConfig, moqui.editableTextOptions);
         $(this.$el).editable(this.url, edConfig);
     },
     render: function(createEl) { return createEl(this.labelType, { attrs:{ id:this.id, 'class':'editable-label' }, domProps: { innerHTML:this.labelValue } }); }
@@ -1125,7 +1127,7 @@ Vue.component('text-autocomplete', {
         });
         acJqEl.bind('typeahead:select', function(event, item) {
             if (item) { this.value = item.value; hidJqEl.val(item.value); hidJqEl.trigger("change"); acJqEl.val(item.label);
-                if (showJqEl && item.label) { showJqEl.html(item.label); } return false; }
+                if (showJqEl && item.label) { showJqEl.text(item.label); } return false; }
         });
         acJqEl.change(function() { if (!acJqEl.val()) { hidJqEl.val(""); hidJqEl.trigger("change"); }
                 else if (this.useActual) { hidJqEl.val(acJqEl.val()); hidJqEl.trigger("change"); } });
@@ -1142,7 +1144,7 @@ Vue.component('text-autocomplete', {
                 var list = moqui.isArray(data) ? data : data.options;
                 var curValue = hidJqEl.val();
                 for (var i = 0; i < list.length; i++) { if (list[i].value == curValue) {
-                    acJqEl.val(list[i].label); if (showJqEl) { showJqEl.html(list[i].label); } break; }}
+                    acJqEl.val(list[i].label); if (showJqEl) { showJqEl.text(list[i].label); } break; }}
             }});
         }
     }

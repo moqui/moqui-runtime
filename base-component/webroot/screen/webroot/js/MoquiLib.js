@@ -128,7 +128,17 @@ var moqui = {
     },
 
     htmlEncode: function(value) { return $('<div/>').text(value).html(); },
-    htmlDecode: function(value) { return $('<div/>').html(value).text(); },
+    // the content of a template element is inert: nothing in the value is loaded or run
+    htmlDecode: function(value) { var tpl = document.createElement('template'); tpl.innerHTML = value || ''; return tpl.content.textContent; },
+    /* plain text from and to HTML that has only encoded text and br elements, used for editable labels */
+    htmlToText: function(value) { return moqui.htmlDecode((value || '').replace(/<br\s*\/?>/gi, '\n')); },
+    textToHtml: function(value) { return moqui.htmlEncode(value).replace(/\r?\n/g, '<br>'); },
+    /* jeditable options to show the text of the response as text, and to edit the text and not its HTML */
+    editableTextOptions: {
+        ajaxoptions: { dataType:'text' },
+        callback: function(value) { $(this).html(moqui.textToHtml(value)); },
+        data: function(value) { return moqui.htmlToText(value); }
+    },
 
     /* ========== script and stylesheet handling methods ========== */
     loadScript: function(src, callback, validate) {
@@ -361,7 +371,7 @@ var moqui = {
     NotifyOptions: function(message, url, type, icon) {
         // console.warn("notify options message: [" + message + "] encoded: " + moqui.htmlEncode(message));
         this.message = moqui.htmlEncode(message);
-        if (url) this.url = url;
+        if (url) this.url = moqui.htmlEncode(url).replace(/"/g, '&quot;');
         if (icon) { this.icon = icon; }
         else {
             if (type === 'success') this.icon = 'fa fa-check-circle';
