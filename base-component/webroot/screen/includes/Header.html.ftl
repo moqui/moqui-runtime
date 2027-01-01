@@ -48,4 +48,4 @@
 </head>
 <#assign bodyClassList = sri.getThemeValues("STRT_BODY_CLASS")>
 <#assign instancePurpose = Static["java.lang.System"].getProperty("instance_purpose")!"production">
-<body class="${instancePurpose}<#list bodyClassList as bodyClass> ${bodyClass}</#list> ${(sri.screenUrlInfo.targetScreen.screenName)!""}<#if hideNav! == "true"> hide-nav</#if>">
+<body class="${instancePurpose?html}<#list bodyClassList as bodyClass> ${bodyClass}</#list> ${(sri.screenUrlInfo.targetScreen.screenName)!""}<#if hideNav! == "true"> hide-nav</#if>">
