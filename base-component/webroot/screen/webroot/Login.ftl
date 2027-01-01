@@ -158,6 +158,6 @@ $(function () {
             else if (tabName === "reset") { $("#reset_form_username").focus(); }
         </#if>
     });
-    $('a[href="' + (location.hash || '${initialTab!"#login"}') + '"]').tab('show');
+    $('a[href="' + (location.hash || '${(initialTab!"#login")?js_string}') + '"]').tab('show');
 })
 </script>

@@ -34,7 +34,11 @@ along with this software (see the LICENSE.md file). If not, see
         <actions>
             <if condition="ec.user.hasPermission('ADMIN_LOGIN_AS')"><then>
                 <set field="loginByUserId" from="ec.user.userId"/>
-                <set field="loggedIn" from="ec.user.internalLoginUser(loginAsUsername)"/>
+                <entity-find-one entity-name="moqui.security.UserAccount" value-field="loginAsAccount" cache="false">
+                    <field-map field-name="username" from="loginAsUsername"/></entity-find-one>
+                <if condition="loginAsAccount == null"><return error="true" message="No account found for username ${loginAsUsername}"/></if>
+                <script>org.moqui.impl.util.UserSecurityChecks.assertPrivilegedAccount(ec, loginAsAccount.userId)</script>
+                <set field="loggedIn" from="ec.user.internalLoginUser(loginAsAccount.username)"/>
                 <if condition="loggedIn">
                     <service-call name="create#moqui.entity.EntityAuditLog" disable-authz="true"
                             in-map="[changedEntityName:'moqui.security.UserAccount', changedFieldName:'loginAs', pkPrimaryValue:ec.user.userId,
